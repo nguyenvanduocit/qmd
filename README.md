@@ -494,6 +494,7 @@ llm_cache       -- Cached LLM responses (query expansion, rerank scores)
 | `QMD_RERANK_MODEL` | qwen3-reranker-0.6B | HuggingFace GGUF URI for reranking model |
 | `QMD_GENERATE_MODEL` | qmd-query-expansion-1.7B | HuggingFace GGUF URI for query expansion model |
 | `QMD_EMBED_PROVIDER` | `local` | Embedding provider (`local` or `google`) |
+| `GEMINI_API_KEY` | — | API key for Google AI embeddings (required when provider is `google`) |
 
 ## How It Works
 
@@ -623,6 +624,25 @@ Defaults (used when env vars are not set):
 | `QMD_EMBED_MODEL` | `hf:ggml-org/embeddinggemma-300M-GGUF/embeddinggemma-300M-Q8_0.gguf` |
 | `QMD_RERANK_MODEL` | `hf:ggml-org/Qwen3-Reranker-0.6B-Q8_0-GGUF/qwen3-reranker-0.6b-q8_0.gguf` |
 | `QMD_GENERATE_MODEL` | `hf:tobil/qmd-query-expansion-1.7B-gguf/qmd-query-expansion-1.7B-q4_k_m.gguf` |
+
+### Google AI Embeddings
+
+Instead of local embeddings, you can use Google's `gemini-embedding-001` model. This produces higher-dimensional vectors (3072 vs 768) and doesn't require GPU resources for embedding.
+
+```sh
+export QMD_EMBED_PROVIDER=google
+export GEMINI_API_KEY=your-api-key
+
+# Re-embed with Google (existing local embeddings will be replaced)
+qmd embed -f
+
+# Or specify provider per-command
+qmd embed --provider google
+```
+
+Reranking and query expansion still run locally via node-llama-cpp — only embeddings are offloaded to Google.
+
+> **Note:** Switching providers requires re-embedding (`qmd embed -f`) since the vector dimensions differ.
 
 ### EmbeddingGemma Prompt Format
 
