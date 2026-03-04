@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- **Google AI embedding provider**: alternative to local llama.cpp embeddings via `QMD_EMBED_PROVIDER=google-ai` and `QMD_GOOGLE_AI_API_KEY` env vars.
+- **Configurable LLM models**: override default models via `QMD_EMBED_MODEL`, `QMD_RERANK_MODEL`, and `QMD_GENERATE_MODEL` environment variables. Set any HuggingFace GGUF URI to use larger or different models for embedding, reranking, and query expansion. `qmd status` shows `(custom)` next to overridden models; `qmd pull` downloads the configured models.
+- **fix(rerank)**: truncate documents exceeding 2048-token context size instead of failing.
+
 ## [1.1.0] - 2026-02-20
 
 QMD now speaks in **query documents** — structured multi-line queries where every line is typed (`lex:`, `vec:`, `hyde:`), combining keyword precision with semantic recall. A single plain query still works exactly as before (it's treated as an implicit `expand:` and auto-expanded by the LLM). Lex now supports quoted phrases and negation (`"C++ performance" -sports -athlete`), making intent-aware disambiguation practical. The formal query grammar is documented in `docs/SYNTAX.md`.
