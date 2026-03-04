@@ -490,6 +490,10 @@ llm_cache       -- Cached LLM responses (query expansion, rerank scores)
 | Variable | Default | Description |
 |----------|---------|-------------|
 | `XDG_CACHE_HOME` | `~/.cache` | Cache directory location |
+| `QMD_EMBED_MODEL` | embeddinggemma-300M | HuggingFace GGUF URI for embedding model |
+| `QMD_RERANK_MODEL` | qwen3-reranker-0.6B | HuggingFace GGUF URI for reranking model |
+| `QMD_GENERATE_MODEL` | qmd-query-expansion-1.7B | HuggingFace GGUF URI for query expansion model |
+| `QMD_EMBED_PROVIDER` | `local` | Embedding provider (`local` or `google`) |
 
 ## How It Works
 
@@ -593,13 +597,32 @@ Query ──► LLM Expansion ──► [Original, Variant 1, Variant 2]
 
 ## Model Configuration
 
-Models are configured in `src/llm.ts` as HuggingFace URIs:
+QMD uses three local GGUF models. Override any of them via environment variables:
 
-```typescript
-const DEFAULT_EMBED_MODEL = "hf:ggml-org/embeddinggemma-300M-GGUF/embeddinggemma-300M-Q8_0.gguf";
-const DEFAULT_RERANK_MODEL = "hf:ggml-org/Qwen3-Reranker-0.6B-Q8_0-GGUF/qwen3-reranker-0.6b-q8_0.gguf";
-const DEFAULT_GENERATE_MODEL = "hf:tobil/qmd-query-expansion-1.7B-gguf/qmd-query-expansion-1.7B-q4_k_m.gguf";
+```sh
+# Use a larger reranker
+export QMD_RERANK_MODEL="hf:ggml-org/Qwen3-Reranker-1.7B-Q8_0-GGUF/qwen3-reranker-1.7b-q8_0.gguf"
+
+# Use a different embedding model
+export QMD_EMBED_MODEL="hf:ggml-org/embeddinggemma-300M-GGUF/embeddinggemma-300M-Q8_0.gguf"
+
+# Use a different generation model for query expansion
+export QMD_GENERATE_MODEL="hf:LiquidAI/LFM2.5-1.2B-Instruct-GGUF/LFM2.5-1.2B-Instruct-Q4_K_M.gguf"
+
+# Pull configured models
+qmd pull
+
+# Verify with status (shows "(custom)" next to overridden models)
+qmd status
 ```
+
+Defaults (used when env vars are not set):
+
+| Variable | Default Model |
+|----------|---------------|
+| `QMD_EMBED_MODEL` | `hf:ggml-org/embeddinggemma-300M-GGUF/embeddinggemma-300M-Q8_0.gguf` |
+| `QMD_RERANK_MODEL` | `hf:ggml-org/Qwen3-Reranker-0.6B-Q8_0-GGUF/qwen3-reranker-0.6b-q8_0.gguf` |
+| `QMD_GENERATE_MODEL` | `hf:tobil/qmd-query-expansion-1.7B-gguf/qmd-query-expansion-1.7B-q4_k_m.gguf` |
 
 ### EmbeddingGemma Prompt Format
 
