@@ -186,9 +186,10 @@ const DEFAULT_GENERATE_MODEL = "hf:tobil/qmd-query-expansion-1.7B-gguf/qmd-query
 export const LFM2_GENERATE_MODEL = "hf:LiquidAI/LFM2-1.2B-GGUF/LFM2-1.2B-Q4_K_M.gguf";
 export const LFM2_INSTRUCT_MODEL = "hf:LiquidAI/LFM2.5-1.2B-Instruct-GGUF/LFM2.5-1.2B-Instruct-Q4_K_M.gguf";
 
-export const DEFAULT_EMBED_MODEL_URI = DEFAULT_EMBED_MODEL;
-export const DEFAULT_RERANK_MODEL_URI = DEFAULT_RERANK_MODEL;
-export const DEFAULT_GENERATE_MODEL_URI = DEFAULT_GENERATE_MODEL;
+// Allow overriding models via environment variables
+export const DEFAULT_EMBED_MODEL_URI = process.env.QMD_EMBED_MODEL || DEFAULT_EMBED_MODEL;
+export const DEFAULT_RERANK_MODEL_URI = process.env.QMD_RERANK_MODEL || DEFAULT_RERANK_MODEL;
+export const DEFAULT_GENERATE_MODEL_URI = process.env.QMD_GENERATE_MODEL || DEFAULT_GENERATE_MODEL;
 
 // Local model cache directory
 const MODEL_CACHE_DIR = join(homedir(), ".cache", "qmd", "models");
@@ -1402,7 +1403,11 @@ let defaultLlamaCpp: LlamaCpp | null = null;
  */
 export function getDefaultLlamaCpp(): LlamaCpp {
   if (!defaultLlamaCpp) {
-    defaultLlamaCpp = new LlamaCpp();
+    defaultLlamaCpp = new LlamaCpp({
+      embedModel: DEFAULT_EMBED_MODEL_URI,
+      generateModel: DEFAULT_GENERATE_MODEL_URI,
+      rerankModel: DEFAULT_RERANK_MODEL_URI,
+    });
   }
   return defaultLlamaCpp;
 }
