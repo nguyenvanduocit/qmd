@@ -115,6 +115,16 @@ qmd multi-get "#abc123, #def456"
 --json, --csv, --md, --xml, --files
 ```
 
+## Configuration
+
+Environment variables can be set in `~/.config/qmd/.env` (loaded automatically):
+
+```sh
+# ~/.config/qmd/.env
+QMD_EMBED_PROVIDER=google
+GEMINI_API_KEY=your-api-key
+```
+
 ## Development
 
 ```sh

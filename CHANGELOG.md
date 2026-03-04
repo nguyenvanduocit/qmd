@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- **Auto-load `.env`**: QMD now loads `~/.config/qmd/.env` (or `$QMD_CONFIG_DIR/.env`) on startup. Set `GEMINI_API_KEY`, `QMD_EMBED_PROVIDER`, and other env vars once instead of prefixing every command.
+
 ## [1.2.0] - 2026-03-04
 
 - **Google AI embedding provider**: alternative to local llama.cpp embeddings via `QMD_EMBED_PROVIDER=google-ai` and `QMD_GOOGLE_AI_API_KEY` env vars.

@@ -1,3 +1,12 @@
+// Load .env from QMD config dir (~/.config/qmd/.env) before anything else
+import { homedir as osHomedir } from "os";
+import { join as envJoin } from "path";
+try {
+  const configDir = process.env.QMD_CONFIG_DIR
+    || (process.env.XDG_CONFIG_HOME ? envJoin(process.env.XDG_CONFIG_HOME, "qmd") : envJoin(osHomedir(), ".config", "qmd"));
+  process.loadEnvFile(envJoin(configDir, ".env"));
+} catch {}
+
 import { openDatabase } from "./db.js";
 import type { Database } from "./db.js";
 import fastGlob from "fast-glob";
@@ -2422,6 +2431,10 @@ function showHelp(): void {
   console.log("  - Run `qmd mcp` to expose the MCP server (stdio) to agents/IDEs.");
   console.log("  - `qmd --skill` prints the packaged skills/qmd/SKILL.md (path + contents).");
   console.log("  - Advanced: `qmd mcp --http ...` and `qmd mcp --http --daemon` are optional for custom transports.");
+  console.log("");
+  console.log("Configuration:");
+  console.log("  Environment variables can be set in ~/.config/qmd/.env");
+  console.log("  (or $QMD_CONFIG_DIR/.env). Loaded automatically on startup.");
   console.log("");
   console.log("Global options:");
   console.log("  --index <name>             - Use a named index (default: index)");

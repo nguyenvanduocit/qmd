@@ -496,6 +496,16 @@ llm_cache       -- Cached LLM responses (query expansion, rerank scores)
 | `QMD_EMBED_PROVIDER` | `local` | Embedding provider (`local` or `google`) |
 | `GEMINI_API_KEY` | — | API key for Google AI embeddings (required when provider is `google`) |
 
+To avoid setting these every time, create a `.env` file in the QMD config directory:
+
+```sh
+# ~/.config/qmd/.env (or $QMD_CONFIG_DIR/.env)
+QMD_EMBED_PROVIDER=google
+GEMINI_API_KEY=your-api-key
+```
+
+This file is loaded automatically on startup.
+
 ## How It Works
 
 ### Indexing Flow
@@ -627,12 +637,18 @@ Defaults (used when env vars are not set):
 
 ### Google AI Embeddings
 
-Instead of local embeddings, you can use Google's `gemini-embedding-001` model. This produces higher-dimensional vectors (3072 vs 768) and doesn't require GPU resources for embedding.
+Instead of local embeddings, you can use Google's `gemini-embedding-001` model. This produces 3072-dimensional vectors (vs 768 for local embeddinggemma) and doesn't require GPU resources for embedding.
+
+Add these to `~/.config/qmd/.env` (recommended) or export them in your shell:
 
 ```sh
-export QMD_EMBED_PROVIDER=google
-export GEMINI_API_KEY=your-api-key
+QMD_EMBED_PROVIDER=google
+GEMINI_API_KEY=your-api-key
+```
 
+Then re-embed:
+
+```sh
 # Re-embed with Google (existing local embeddings will be replaced)
 qmd embed -f
 
